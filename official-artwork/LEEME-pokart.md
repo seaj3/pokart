@@ -45,6 +45,7 @@ No existen en ninguna otra parte: se fabricaron aquí.
 | `shiny/820-pokopia.webp` | Chef Greedent variocolor | Con el salto de color del Greedent variocolor oficial |
 | `shiny/959-pokopia.webp` | Tinkaton Manitas variocolor | Con el salto de color del Tinkaton variocolor oficial |
 | `shiny/172-ukulele.webp` | Pichu Kelele variocolor | Con el salto de color del Pichu variocolor. El ukelele azul NO se tiñe: es un objeto |
+| `shiny/869-pokopia.webp` | LaKremie variocolor | Con el salto de color del Alcremie variocolor oficial, aplicado SOLO a la nata y al chocolate |
 
 ### PROVISIONAL — sustituir cuando PokéAPI lo publique
 
@@ -141,6 +142,46 @@ Tres cosas que hubo que añadir, cada una porque algo salía mal:
   las dos versiones, pero son finos y ahí las mitades no encajan, así que el blanco de
   una caía sobre la aleta magenta de la otra y el programa aprendía a teñirlos de crema.
 
+**LaKremie** es el primero al que el salto de color NO se le aplica entero. El variocolor
+oficial de Alcremie hace una sola cosa: **apagar la nata**, de `(249,248,219)` a
+`(167,167,155)`. Las fresas no se mueven. Pasado tal cual, el dibujo se rompía por dos
+sitios, y los dos arreglos valen para cualquier otro con adornos encima:
+
+1. **El brillo va en PROPORCIÓN, no en resta.** El salto oficial baja 0,33 de brillo
+   sobre una nata que está en 0,98; el cuerpo de LaKremie es chocolate y parte de 0,55,
+   así que restarle lo mismo lo manda casi a negro. Y como las líneas del contorno van
+   protegidas para que no se apaguen, acababan MÁS CLARAS que el relleno, al revés que
+   en el original. Multiplicando (×0,66) baja igual pero nada revienta y el contorno
+   guarda su relación con el relleno.
+2. **El mapa de cambio se promedia en el espacio.** Cada píxel se empareja con los
+   colores de la tabla más cercanos; en un degradado, píxeles vecinos caen en parejas
+   distintas y el salto escalona. En el cuerpo salían **bandas horizontales**. Se
+   promedian los mapas de tono, viveza y brillo —no la imagen—, y el escalón desaparece
+   sin tocar el dibujo.
+
+**Y los adornos se quedan quietos**: confites, flores, fresas, corazón, estrella y
+trébol. Separarlos por color NO SE PUEDE, y se intentó tres veces: el rosa de los
+pétalos es el mismo rosa de las sombras de la nata, y la viveza tampoco los separa
+porque las sombras del chocolate son igual de vivas. El lineart tampoco cierra las
+piezas, así que partir el dibujo por sus contornos deja flores, fresas y confites
+fundidos en una sola isla.
+
+Lo que sí funciona, en dos pasos:
+
+- **Los confites** (verde, azul, amarillo) se cogen solos por tono: lo que no está en el
+  arco 300°–60° del cuerpo. Se cierra y se rellenan los huecos, de modo que un confite
+  rosa del que solo se ve el contorno amarillo entra entero, y se tira lo que baje de
+  12 píxeles, que es ruido del antialias.
+- **Las flores, las fresas, el corazón y la estrella**, a mano: un crecimiento desde
+  unas semillas puestas EN CADA PIEZA, que avanza mientras el vecino se parezca al
+  píxel del que viene (tolerancia 20 sobre la suma de los tres canales). Así sigue el
+  degradado de la pieza y se para en su contorno, y la sombra del cuerpo no se marca
+  porque no tiene semilla. Once piezas, ninguna se fuga.
+
+Entre las dos cosas queda quieto el 29 % del dibujo y cambia el 71 %. El borde de la
+máscara se difumina dos píxeles para que no haya corte duro. Medido: en el cuerpo el
+color se mueve 126 sobre 765 de media y en los adornos **2,3**.
+
 ---
 
 ## Reservados, todavía sin archivo
@@ -161,7 +202,6 @@ Y a estos les falta solo el variocolor:
 | `shiny/10277.webp` | Terapagos Astral |
 | `shiny/25-windychu.webp` | Sr. Vientachu |
 | `shiny/25-wavychu.webp` | Sra. Olachu |
-| `shiny/869-pokopia.webp` | LaKremie |
 
 Las cuatro megas de Leyendas Z-A —Garchomp Z, Magearna vetusta y los dos Tatsugiri—
 tampoco las tiene PokéAPI: comprobado el 10-dic-2026, dan 404. Son las únicas cuatro
